@@ -15,7 +15,7 @@ export async function buscarUsuario(): Promise<Usuario | null> {
   return (await resposta.json()) as Usuario
 }
 
-export type ResultadoLinkMagico = 'enviado' | 'muitas-tentativas' | 'erro'
+export type ResultadoLinkMagico = 'enviado' | 'fora-do-dominio' | 'muitas-tentativas' | 'erro'
 
 export async function enviarLinkMagico(email: string): Promise<ResultadoLinkMagico> {
   const resposta = await fetch('/v1/auth/magic-link', {
@@ -25,6 +25,7 @@ export async function enviarLinkMagico(email: string): Promise<ResultadoLinkMagi
     body: JSON.stringify({ email }),
   })
   if (resposta.status === 204) return 'enviado'
+  if (resposta.status === 403) return 'fora-do-dominio'
   if (resposta.status === 429) return 'muitas-tentativas'
   return 'erro'
 }

@@ -11,7 +11,7 @@ import { useSearchParams } from 'react-router'
 import { Aurora } from '../componentes/mascote/Aurora.tsx'
 import { Mascote } from '../componentes/mascote/Mascote.tsx'
 import estilos from './Login.module.css'
-import { enviarLinkMagico, URL_LOGIN_GOOGLE } from './sessao.ts'
+import { enviarLinkMagico, URL_LOGIN_GOOGLE, type ResultadoLinkMagico } from './sessao.ts'
 
 const LEMAS = [
   'Cada atendimento é uma chance de encantar.',
@@ -21,18 +21,20 @@ const LEMAS = [
   'Hoje vai ser um bom dia de atendimento.',
 ]
 
+const AVISO_DOMINIO = {
+  titulo: 'Use Sua Conta da GEX',
+  texto: 'Essa conta não tem acesso. Entre com um e-mail @gexcorp.com.br ou @institutoexperience.com.br.',
+}
+
 const AVISOS: Record<string, { titulo: string; texto: string }> = {
-  dominio: {
-    titulo: 'Use Sua Conta da GEX',
-    texto: 'Essa conta não tem acesso. Entre com um e-mail @gexcorp.com.br ou @institutoexperience.com.br.',
-  },
+  dominio: AVISO_DOMINIO,
   link: {
     titulo: 'Link Expirado',
     texto: 'Esse link de acesso já foi usado ou passou do prazo. Peça um novo abaixo.',
   },
 }
 
-type Envio = 'parado' | 'enviando' | 'enviado' | 'muitas-tentativas' | 'erro'
+type Envio = 'parado' | 'enviando' | ResultadoLinkMagico
 
 function emailValido(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
@@ -72,6 +74,11 @@ export function Login() {
   const [tentouEnviar, setTentouEnviar] = useState(false)
   const invalido = tentouEnviar && !emailValido(email)
 
+  function mudarEmail(novo: string) {
+    setEmail(novo)
+    if (envio === 'fora-do-dominio') setEnvio('parado')
+  }
+
   async function pedirLink(evento?: FormEvent) {
     evento?.preventDefault()
     setTentouEnviar(true)
@@ -105,7 +112,7 @@ export function Login() {
                   Copiloto do suporte GEX
                 </Text>
               </div>
-              {aviso && <Banner status="error" title={aviso.titulo} description={aviso.texto} />}
+              {aviso && envio !== 'fora-do-dominio' && <Banner status="error" title={aviso.titulo} description={aviso.texto} />}
               {envio === 'enviado' ? (
                 <VStack gap={3}>
                   <Banner
@@ -144,9 +151,12 @@ export function Login() {
                         size="lg"
                         placeholder="voce@gexcorp.com.br"
                         value={email}
-                        onChange={setEmail}
+                        onChange={mudarEmail}
                         status={invalido ? { type: 'error', message: 'Digite um e-mail válido.' } : undefined}
                       />
+                      {envio === 'fora-do-dominio' && (
+                        <Banner status="error" title={AVISO_DOMINIO.titulo} description={AVISO_DOMINIO.texto} />
+                      )}
                       {envio === 'muitas-tentativas' && (
                         <Banner status="warning" title="Muitas Tentativas" description="Espere alguns minutos e peça o link de novo." />
                       )}
