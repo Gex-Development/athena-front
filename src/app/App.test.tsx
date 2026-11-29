@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
 import { App } from './App.tsx'
@@ -63,6 +63,23 @@ test('magic link enviado mostra a confirmação', async () => {
     '/v1/auth/magic-link',
     expect.objectContaining({ method: 'POST', body: JSON.stringify({ email: 'maria@gexcorp.com.br' }) }),
   )
+})
+
+test('magic link avisa quando o e-mail não é da GEX e limpa o aviso ao trocar o e-mail', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(JSON.stringify({ error: 'x', code: 'domain_not_allowed' }), { status: 403 })),
+  )
+  abrir('/login?erro=dominio')
+
+  fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'alguem@gmail.com' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Receber Link de Acesso' }))
+
+  await waitFor(() => expect(fetch).toHaveBeenCalled())
+  expect(await screen.findAllByText('Use Sua Conta da GEX')).toHaveLength(1)
+  expect(screen.queryByText('Link Enviado')).toBeNull()
+  fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'maria@gexcorp.com.br' } })
+  expect(screen.queryByText('Link Enviado')).toBeNull()
 })
 
 test('inicio sem sessão vai para o login', async () => {
