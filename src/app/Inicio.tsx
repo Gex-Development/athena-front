@@ -18,7 +18,7 @@ export function Inicio() {
   const navegar = useNavigate()
 
   useEffect(() => {
-    buscarUsuario()
+    buscarUsuario(new AbortController().signal)
       .then((usuario) => setEstado(usuario ? { tipo: 'logado', usuario } : { tipo: 'anonimo' }))
       .catch(() => setEstado({ tipo: 'anonimo' }))
   }, [])
