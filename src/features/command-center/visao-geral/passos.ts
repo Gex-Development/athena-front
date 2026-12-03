@@ -15,5 +15,5 @@ const ROTULOS: Record<string, string> = {
 }
 
 export function rotuloDoPasso(passo: string): string {
-  return ROTULOS[passo] ?? passo
+  return (Object.hasOwn(ROTULOS, passo) ? ROTULOS[passo] : undefined) ?? passo
 }
