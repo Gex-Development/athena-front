@@ -61,5 +61,5 @@ export const AREAS_ADMIN: AreaNavegacao[] = [
 
 export const ROTA_INICIAL = { admin: '/command-center/visao-geral', analista: ROTA_CHAT } as const
 
-export const ROTA_CONTA = '/conta'
+export { ROTA_CONTA } from '../features/configuracoes/rotas.ts'
 export const ROTA_MEMORIA_PESSOAL = '/memoria'

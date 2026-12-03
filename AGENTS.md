@@ -18,7 +18,7 @@ Não crie pastas fora dessa árvore.
 
 ## Design system
 
-Astryx com o tema GEX: azul `#1e6fd9`, azul profundo `#0b3d86`, ciano `#38bdf8`, fontes Geist e Geist Mono, modo escuro como padrão. Use componentes do Astryx (`npx astryx component`) e tokens do tema; não escreva cor, fonte ou espaçamento soltos. Mudou o tema: rode `npm run theme` e confira com `npx astryx theme build src/themes/gex/gexTheme.ts --check`.
+Astryx com o tema GEX: azul `#1e6fd9`, azul profundo `#0b3d86`, ciano `#38bdf8`, fontes Geist e Geist Mono, modo escuro como padrão. Use componentes do Astryx (`npx astryx component`) e tokens do tema; não escreva cor, fonte ou espaçamento soltos. Mudou o tema: rode `npm run theme` e confira com `npm run theme:check`. O CI roda essa conferência depois do build.
 
 ## Verificações
 

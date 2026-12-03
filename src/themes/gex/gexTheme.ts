@@ -21,6 +21,7 @@ export const gexTheme = defineTheme({
   },
   tokens: {
     '--color-accent': [GEX_AZUL, GEX_AZUL],
+    '--color-accent-muted': ['#c7d6eb', '#003f8b'],
     '--color-text-accent': [GEX_AZUL_PROFUNDO, GEX_CIANO],
     '--color-icon-accent': [GEX_AZUL_PROFUNDO, GEX_CIANO],
     '--color-background-body': ['#e6eaf1', '#000000'],
@@ -31,6 +32,8 @@ export const gexTheme = defineTheme({
     '--color-border': ['#d0d7e1', '#26272d'],
     '--color-text-primary': ['#0b1526', '#f4f4f5'],
     '--color-text-secondary': ['#4b5669', '#a1a1aa'],
+    '--color-text-success': ['#29722d', '#90ca90'],
+    '--color-text-warning': ['#7a6000', '#eec448'],
   },
   localTokens: {
     '--gex-azul': [GEX_AZUL, GEX_AZUL],
