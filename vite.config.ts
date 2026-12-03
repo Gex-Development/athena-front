@@ -1,17 +1,21 @@
 import react from '@vitejs/plugin-react'
+import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
 
-const backend = 'http://localhost:8000'
+export default defineConfig(({ mode }) => {
+  const backend = loadEnv(mode, process.cwd(), 'ATHENA_').ATHENA_BACKEND || 'http://localhost:8000'
+  const destino = { target: backend, changeOrigin: true, cookieDomainRewrite: '' }
 
-export default defineConfig({
-  plugins: [react()],
-  server: {
-    proxy: {
-      '/v1': backend,
-      '/health': backend,
+  return {
+    plugins: [react()],
+    server: {
+      proxy: {
+        '/v1': destino,
+        '/health': destino,
+      },
     },
-  },
-  test: {
-    environment: 'jsdom',
-  },
+    test: {
+      environment: 'jsdom',
+    },
+  }
 })

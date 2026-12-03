@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
+import { TemaGex } from '../tema/index.ts'
 import { App } from './App.tsx'
 
 function abrir(rota: string) {
@@ -21,6 +22,7 @@ function responderMe(status: number, corpo?: object) {
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  window.localStorage.clear()
 })
 
 test('login leva ao Google', () => {
@@ -30,6 +32,21 @@ test('login leva ao Google', () => {
   expect(botao.getAttribute('href')).toBe('/v1/auth/google/start')
   expect(screen.queryByText('Use Sua Conta da GEX')).toBeNull()
   expect(screen.getByRole('img', { name: 'GEX' })).toBeTruthy()
+})
+
+test('login fica no modo escuro mesmo com o modo claro salvo', () => {
+  window.localStorage.setItem('athena.tema', 'light')
+  render(
+    <TemaGex>
+      <MemoryRouter initialEntries={['/login']}>
+        <App />
+      </MemoryRouter>
+    </TemaGex>,
+  )
+
+  const botao = screen.getByRole('link', { name: 'Entrar com Google' })
+  expect(document.documentElement.getAttribute('data-theme')).toBe('light')
+  expect(botao.closest('[data-theme]')?.getAttribute('data-theme')).toBe('dark')
 })
 
 test('login avisa quando a conta não é da GEX', () => {
