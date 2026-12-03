@@ -1,0 +1,9 @@
+[data-astryx-theme] {
+  scrollbar-color: var(--color-neutral) transparent;
+}
+
+@media (forced-colors: active), (pointer: coarse) {
+  [data-astryx-theme] {
+    scrollbar-color: auto;
+  }
+}

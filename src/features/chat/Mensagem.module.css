@@ -1,0 +1,25 @@
+.mensagem .rodape {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.mensagem div:has(> [data-nome-do-autor]) {
+  margin-block-end: 0;
+}
+
+.mensagem:hover .rodape,
+.mensagem:focus-within .rodape {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .mensagem .rodape {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mensagem .rodape {
+    transition: none;
+  }
+}

@@ -10,7 +10,7 @@ Painel da Athena V2: React 19, TypeScript estrito e Vite.
 - `src/tema`: provider do tema (`TemaGex`), usado na raiz do app.
 - `src/themes/gex`: fonte do tema GEX no formato que o CLI do Astryx exige (`gexTheme.ts` e `gexTheme.doc.mjs`). Os arquivos `gex.*` são gerados por `npm run theme` e não vão para o git.
 - `src/astryx-themes.ts`: gerado pelo CLI do Astryx; não edite à mão.
-- `src/api`: reservado ao cliente gerado do contrato OpenAPI do `athena-backend`. Não escreva cliente à mão aqui.
+- `src/api`: cliente da API. `generated/esquema.d.ts` é gerado do contrato OpenAPI do `athena-backend` e não se edita à mão; `cliente.ts` é a única peça escrita à mão.
 - `src/auth`: autenticação.
 - `public/`: arquivos estáticos.
 

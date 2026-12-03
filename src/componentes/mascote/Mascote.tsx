@@ -23,3 +23,7 @@ export function Mascote({ tamanho, interativo = false, rotulo = 'Athena' }: Prop
 
   return <div ref={vaga} style={{ width: tamanho, height: tamanho }} />
 }
+
+export function VagaDaMascote({ tamanho }: { tamanho: number }) {
+  return <div aria-hidden="true" style={{ width: tamanho, height: tamanho }} />
+}
