@@ -40,6 +40,14 @@ export default function PaginaFila() {
     setParametros(proximos, { replace: true })
   }
 
+  const limparFiltros = (
+    <Button
+      label="Limpar Filtros"
+      variant="secondary"
+      onClick={() => mudarFiltros({ prioridade: null, celula: null })}
+    />
+  )
+
   return (
     <Layout
       height="fill"
@@ -92,15 +100,24 @@ export default function PaginaFila() {
                 ) : dados.proximoCursor !== null ? (
                   <EmptyState
                     icon={<Icon icon={InboxIcon} size="lg" color="secondary" />}
-                    title="Nenhuma Conversa Nestas Páginas"
-                    description="As páginas carregadas até agora vieram sem conversas, e a fila ainda tem mais páginas."
+                    title={
+                      temFiltro ? 'Nenhuma Conversa com Estes Filtros Nestas Páginas' : 'Nenhuma Conversa Nestas Páginas'
+                    }
+                    description={
+                      temFiltro
+                        ? 'As páginas carregadas até agora não têm conversas que combinem com os filtros escolhidos, e a fila ainda tem mais páginas.'
+                        : 'As páginas carregadas até agora vieram sem conversas, e a fila ainda tem mais páginas.'
+                    }
                     actions={
-                      <Button
-                        label="Carregar Mais"
-                        variant="secondary"
-                        isLoading={carregandoMais}
-                        onClick={carregarMais}
-                      />
+                      <HStack gap={2} hAlign="center" wrap="wrap">
+                        <Button
+                          label="Carregar Mais"
+                          variant="secondary"
+                          isLoading={carregandoMais}
+                          onClick={carregarMais}
+                        />
+                        {temFiltro ? limparFiltros : null}
+                      </HStack>
                     }
                   />
                 ) : temFiltro ? (
@@ -108,13 +125,7 @@ export default function PaginaFila() {
                     icon={<Icon icon={FunnelIcon} size="lg" color="secondary" />}
                     title="Nenhuma Conversa com Estes Filtros"
                     description="Nenhuma conversa aberta combina com os filtros escolhidos."
-                    actions={
-                      <Button
-                        label="Limpar Filtros"
-                        variant="secondary"
-                        onClick={() => mudarFiltros({ prioridade: null, celula: null })}
-                      />
-                    }
+                    actions={limparFiltros}
                   />
                 ) : (
                   <EmptyState

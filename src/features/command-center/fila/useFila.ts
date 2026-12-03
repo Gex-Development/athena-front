@@ -23,6 +23,8 @@ const PRAZO_MS = 30_000
 
 const TETO_PAGINAS_VAZIAS = 5
 
+const TETO_PAGINAS_RENOVADAS = 20
+
 function pesoDaPrioridade(prioridade: Prioridade) {
   const posicao = PRIORIDADES.indexOf(prioridade)
   return posicao === -1 ? PRIORIDADES.length : posicao
@@ -119,7 +121,11 @@ export function useFila(filtros: FiltrosFila) {
     chave,
     async (sinal) => {
       const daChave = ultima.current?.chave === chave ? ultima.current : null
-      const resposta = await buscarMantendo(daChave, filtros, paginas, sinal)
+      const jaCarregadas =
+        daChave !== null && daChave.dados.itens.length > 0
+          ? Math.min(daChave.dados.paginas, TETO_PAGINAS_RENOVADAS)
+          : 0
+      const resposta = await buscarMantendo(daChave, filtros, Math.max(paginas, jaCarregadas), sinal)
       if (resposta.data !== undefined && !sinal.aborted) {
         ultima.current = { chave, dados: resposta.data, response: resposta.response }
       }
