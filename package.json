@@ -8,6 +8,7 @@
   },
   "scripts": {
     "theme": "astryx theme build src/themes/gex/gexTheme.ts",
+    "theme:check": "astryx theme build src/themes/gex/gexTheme.ts --check",
     "predev": "npm run theme",
     "dev": "vite",
     "prebuild": "npm run theme",
