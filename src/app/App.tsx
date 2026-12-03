@@ -28,6 +28,7 @@ const PaginaModelos = lazy(() => import('../features/configuracoes/PaginaModelos
 const PaginaAvisos = lazy(() => import('../features/configuracoes/PaginaAvisos.tsx'))
 const PaginaIntegracoes = lazy(() => import('../features/configuracoes/PaginaIntegracoes.tsx'))
 const PaginaMinhaConta = lazy(() => import('../features/configuracoes/conta/PaginaMinhaConta.tsx'))
+const PaginaExemploTema = lazy(() => import('../features/configuracoes/conta/PaginaExemploTema.tsx'))
 const PaginaMemoriaPessoal = lazy(() => import('../features/configuracoes/conta/PaginaMemoriaPessoal.tsx'))
 const PaginaBoasVindas = lazy(() => import('../auth/PaginaBoasVindas.tsx'))
 const PaginaAcessoDesativado = lazy(() => import('../auth/PaginaAcessoDesativado.tsx'))
@@ -65,6 +66,7 @@ export function App() {
                     <Route path="chat" element={<PaginaChat />} />
                     <Route path="chat/:conversaId" element={<PaginaChat />} />
                     <Route path="conta" element={<PaginaMinhaConta />} />
+                    <Route path="conta/tema" element={<PaginaExemploTema />} />
                     <Route path="memoria" element={<PaginaMemoriaPessoal />} />
                     <Route element={<ExigeAdmin />}>
                       <Route path="command-center">

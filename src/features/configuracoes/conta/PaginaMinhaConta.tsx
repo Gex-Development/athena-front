@@ -2,14 +2,15 @@ import { Button } from '@astryxdesign/core/Button'
 import { Divider } from '@astryxdesign/core/Divider'
 import { Icon } from '@astryxdesign/core/Icon'
 import { HStack, Layout, LayoutContent, VStack } from '@astryxdesign/core/Layout'
+import { Link } from '@astryxdesign/core/Link'
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList'
-import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl'
 import { useToast } from '@astryxdesign/core/Toast'
 import { ArrowRightStartOnRectangleIcon } from '@heroicons/react/24/outline'
 import { FALHA_AO_SAIR, useSessao, type Usuario } from '../../../auth/index.ts'
 import { CabecalhoPagina } from '../../../componentes/index.ts'
-import { MODOS_TEMA, useModoTema } from '../../../tema/index.ts'
+import { ROTA_EXEMPLO_TEMA } from '../rotas.ts'
 import { SecaoConta } from './SecaoConta.tsx'
+import { SeletorTema } from './SeletorTema.tsx'
 
 const NOME_DO_PAPEL: Record<Usuario['papel'], string> = {
   admin: 'Administrador',
@@ -22,13 +23,7 @@ function textoOuAviso(texto: string) {
 
 export default function PaginaMinhaConta() {
   const { usuario, encerrar } = useSessao()
-  const { modo, definirModo } = useModoTema()
   const showToast = useToast()
-
-  function escolherTema(valor: string) {
-    const opcao = MODOS_TEMA.find((item) => item.valor === valor)
-    if (opcao) definirModo(opcao.valor)
-  }
 
   async function sair() {
     try {
@@ -63,11 +58,12 @@ export default function PaginaMinhaConta() {
             <Divider />
 
             <SecaoConta titulo="Aparência" descricao="A escolha do tema fica guardada neste navegador.">
-              <SegmentedControl label="Tema" value={modo} onChange={escolherTema}>
-                {MODOS_TEMA.map((opcao) => (
-                  <SegmentedControlItem key={opcao.valor} value={opcao.valor} label={opcao.rotulo} />
-                ))}
-              </SegmentedControl>
+              <SeletorTema />
+              <HStack>
+                <Link href={ROTA_EXEMPLO_TEMA} isStandalone>
+                  Ver Exemplo do Tema
+                </Link>
+              </HStack>
             </SecaoConta>
 
             <Divider />
