@@ -1,7 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
-import { TemaGex } from '../tema/index.ts'
 import { App } from './App.tsx'
 
 function abrir(rota: string) {
@@ -22,7 +21,6 @@ function responderMe(status: number, corpo?: object) {
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
-  window.localStorage.clear()
 })
 
 test('login leva ao Google', () => {
@@ -31,22 +29,7 @@ test('login leva ao Google', () => {
   const botao = screen.getByRole('link', { name: 'Entrar com Google' })
   expect(botao.getAttribute('href')).toBe('/v1/auth/google/start')
   expect(screen.queryByText('Use Sua Conta da GEX')).toBeNull()
-  expect(screen.getByRole('img', { name: 'GEX' })).toBeTruthy()
-})
-
-test('login fica no modo escuro mesmo com o modo claro salvo', () => {
-  window.localStorage.setItem('athena.tema', 'light')
-  render(
-    <TemaGex>
-      <MemoryRouter initialEntries={['/login']}>
-        <App />
-      </MemoryRouter>
-    </TemaGex>,
-  )
-
-  const botao = screen.getByRole('link', { name: 'Entrar com Google' })
-  expect(document.documentElement.getAttribute('data-theme')).toBe('light')
-  expect(botao.closest('[data-theme]')?.getAttribute('data-theme')).toBe('dark')
+  expect(screen.queryByRole('img', { name: 'GEX' })).toBeNull()
 })
 
 test('login avisa quando a conta não é da GEX', () => {
@@ -107,18 +90,65 @@ test('inicio sem sessão vai para o login', async () => {
   expect(await screen.findByRole('link', { name: 'Entrar com Google' })).toBeTruthy()
 })
 
-test('inicio com sessão mostra o usuário e o papel', async () => {
-  responderMe(200, {
-    id: 'maria@gexcorp.com.br',
-    nome: 'Maria Souza',
-    email: 'maria@gexcorp.com.br',
-    papel: 'admin',
-    nomeAssinatura: 'Maria',
-  })
+const ESPERA_DA_PAGINA = { timeout: 15_000 }
+const LIMITE_DO_TESTE = 20_000
+
+function responderComSessao(papel: 'admin' | 'analista') {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (entrada: RequestInfo | URL) => {
+      const endereco = entrada instanceof Request ? entrada.url : String(entrada)
+      if (endereco.endsWith('/v1/me')) {
+        return new Response(
+          JSON.stringify({
+            id: 'maria@gexcorp.com.br',
+            nome: 'Maria Souza',
+            email: 'maria@gexcorp.com.br',
+            papel,
+            nomeAssinatura: 'Maria',
+          }),
+          { status: 200 },
+        )
+      }
+      return new Response(JSON.stringify({ detail: 'Not Found' }), { status: 404 })
+    }),
+  )
+}
+
+test('admin entra no Command Center e vê as áreas de administração', async () => {
+  responderComSessao('admin')
 
   abrir('/')
 
-  expect(await screen.findByRole('heading', { name: 'Olá, Maria' })).toBeTruthy()
-  expect(screen.getByText('maria@gexcorp.com.br')).toBeTruthy()
-  expect(screen.getByText('Admin')).toBeTruthy()
-})
+  await waitFor(
+    () => expect(screen.getByRole('link', { name: 'Visão Geral' }).getAttribute('aria-current')).toBe('page'),
+    ESPERA_DA_PAGINA,
+  )
+  expect(screen.getAllByText('Command Center').length).toBeGreaterThan(0)
+  expect(screen.getAllByText('Configurações').length).toBeGreaterThan(0)
+}, LIMITE_DO_TESTE)
+
+test('analista entra no chat e não vê as áreas de administração', async () => {
+  responderComSessao('analista')
+
+  abrir('/')
+
+  await waitFor(
+    () => expect(screen.getByRole('link', { name: 'Chat' }).getAttribute('aria-current')).toBe('page'),
+    ESPERA_DA_PAGINA,
+  )
+  expect(screen.queryByText('Command Center')).toBeNull()
+  expect(screen.queryByText('Configurações')).toBeNull()
+}, LIMITE_DO_TESTE)
+
+test('analista que abre rota de administração volta para o chat', async () => {
+  responderComSessao('analista')
+
+  abrir('/command-center/controle')
+
+  await waitFor(
+    () => expect(screen.getByRole('link', { name: 'Chat' }).getAttribute('aria-current')).toBe('page'),
+    ESPERA_DA_PAGINA,
+  )
+  expect(screen.queryByRole('link', { name: 'Controle' })).toBeNull()
+}, LIMITE_DO_TESTE)

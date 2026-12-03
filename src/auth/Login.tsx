@@ -94,11 +94,6 @@ export function Login() {
   return (
     <div className={estilos.pagina}>
       <Aurora />
-      <header className={estilos.barra}>
-        <img className={estilos.logo} src="/gex-logo-branco.svg" alt="GEX" />
-        <span className={estilos.divisor} aria-hidden="true" />
-        <span className={estilos.nomePeca}>Athena</span>
-      </header>
       <main className={estilos.centro}>
         <div className={estilos.cartao}>
           <Card padding={8} variant="transparent">
