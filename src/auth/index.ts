@@ -1,1 +1,1 @@
-export { FALHA_AO_SAIR, type Usuario } from './sessao.ts'
+export { type Usuario } from './sessao.ts'
