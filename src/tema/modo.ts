@@ -2,6 +2,12 @@ import { createContext, useContext } from 'react'
 
 export type ModoTema = 'light' | 'dark' | 'system'
 
+export const MODOS_TEMA: { valor: ModoTema; rotulo: string }[] = [
+  { valor: 'dark', rotulo: 'Escuro' },
+  { valor: 'light', rotulo: 'Claro' },
+  { valor: 'system', rotulo: 'Sistema' },
+]
+
 const CHAVE = 'athena.tema'
 
 export function lerModoTema(): ModoTema {

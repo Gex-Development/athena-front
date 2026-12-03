@@ -1,1 +1,1 @@
-export { api } from './cliente.ts'
+export { api, type Esquemas } from './cliente.ts'
